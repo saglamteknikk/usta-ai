@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<title>tamirciai.com</title>
+
+<style>
+body {
+  margin:0;
+  font-family: Arial;
+  background: linear-gradient(135deg,#0f172a,#1e293b);
+  color:white;
+}
+
+/* HERO */
+.hero {
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+.robot {
+  font-size:100px;
+  animation: float 2s infinite;
+}
+
+@keyframes float {
+  0% {transform: translateY(0);}
+  50% {transform: translateY(-20px);}
+  100% {transform: translateY(0);}
+}
+
+.btn-main {
+  padding:15px 40px;
+  border:none;
+  border-radius:30px;
+  background:#22c55e;
+  font-size:18px;
+  cursor:pointer;
+}
+
+/* APP */
+.app {
+  display:none;
+  max-width:600px;
+  margin:auto;
+  padding:20px;
+}
+
+.card {
+  background:#1e293b;
+  padding:20px;
+  border-radius:15px;
+  margin-top:20px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.device {
+  background:#334155;
+  padding:10px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.device.active {
+  background:#22c55e;
+}
+
+input, select, textarea {
+  width:100%;
+  padding:10px;
+  margin-top:10px;
+  border-radius:8px;
+  border:none;
+}
+
+button {
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+.green {background:#22c55e;}
+.orange {background:#f59e0b;}
+.red {background:#dc3545;}
+
+#loading {display:none;}
+#result {display:none;}
+
+</style>
+</head>
+
+<body>
+
+<!-- GİRİŞ -->
+<div class="hero" id="hero">
+<div class="robot">🤖</div>
+<h1>tamirciai.com</h1>
+<p>Akıllı teknik servis asistanın</p>
+<button class="btn-main" onclick="basla()">Arızayı Çöz</button>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+<div class="card">
+<h2>Cihazını seç</h2>
+
+<div class="grid">
+<div class="device" onclick="sec(this,'Kombi')">🔥 Kombi</div>
+<div class="device" onclick="sec(this,'Klima')">❄️ Klima</div>
+<div class="device" onclick="sec(this,'Buzdolabı')">🧊 Buzdolabı</div>
+<div class="device" onclick="sec(this,'Çamaşır')">🧺 Çamaşır</div>
+<div class="device" onclick="sec(this,'Bulaşık')">🍽️ Bulaşık</div>
+<div class="device" onclick="sec(this,'Kurutma')">🌬️ Kurutma</div>
+</div>
+
+<select id="marka">
+<option>Marka</option>
+<option>Arçelik</option>
+<option>Beko</option>
+<option>Bosch</option>
+<option>Siemens</option>
+<option>Vestel</option>
+<option>Baymak</option>
+<option>Demirdöküm</option>
+<option>Vaillant</option>
+</select>
+
+<input id="model" placeholder="Model (opsiyonel)">
+<textarea id="ariza" placeholder="Arıza / hata kodu"></textarea>
+
+<button class="green" onclick="analiz()">Analiz Et</button>
+</div>
+
+<div class="card" id="loading">
+<h3>🛠️ Usta analiz ediyor...</h3>
+</div>
+
+<div class="card" id="result">
+<h3>🔍 Usta buldu</h3>
+<pre id="sonuc"></pre>
+
+<button class="orange">Kendim Çöz (150 TL)</button>
+<button class="red">Usta Çağır (1500 TL)</button>
+</div>
+
+</div>
+
+<script>
+
+let cihaz = "";
+
+function basla(){
+document.getElementById("hero").style.display="none";
+document.getElementById("app").style.display="block";
+}
+
+function sec(el, tip){
+document.querySelectorAll('.device').forEach(d=>d.classList.remove('active'));
+el.classList.add('active');
+cihaz = tip;
+}
+
+async function analiz(){
+
+const marka = document.getElementById("marka").value;
+const model = document.getElementById("model").value;
+const ariza = document.getElementById("ariza").value;
+
+if(!cihaz || !marka || !ariza){
+alert("Bilgileri doldur");
+return;
+}
+
+document.getElementById("loading").style.display="block";
+document.getElementById("result").style.display="none";
+
+try {
+
+const res = await fetch("http://localhost:3000/analyze", {
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({
+cihaz,
+marka,
+ariza: ariza + " model:" + model
+})
+});
+
+const data = await res.json();
+
+document.getElementById("loading").style.display="none";
+document.getElementById("result").style.display="block";
+
+document.getElementById("sonuc").innerText = data.result;
+
+} catch(e){
+alert("Sunucu hatası");
+}
+
+}
+
+</script>
+
+</body>
+</html>
